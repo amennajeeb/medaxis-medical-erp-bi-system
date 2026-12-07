@@ -144,4 +144,4 @@ Then open `powerbi/MedAxis_Executive_BI.pbip` in Power BI Desktop and click **Re
 
 ## License
 
-[MIT](LICENSE). The dataset is synthetic and was created for this portfolio project.
+[MIT](LICENSE). The dataset is synthetic and was created for this portfolio project .
