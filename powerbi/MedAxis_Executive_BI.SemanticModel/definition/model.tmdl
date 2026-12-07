@@ -1,0 +1,35 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["fact_service_sla","fact_sales","fact_purchase_imports","fact_inventory_fefo","dim_products","dim_customers","_Measures","forecast_monthly","forecast_product_demand","forecast_accuracy"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_service_sla
+ref table DateTableTemplate_671567dd-cc9e-4f2a-b3f3-b750f932d1ec
+ref table fact_sales
+ref table LocalDateTable_11d8a780-7dcf-42c6-8540-635b968beceb
+ref table fact_purchase_imports
+ref table fact_inventory_fefo
+ref table LocalDateTable_b17b660a-51c0-4d1e-b3fd-0d7161555d6d
+ref table LocalDateTable_88736af3-a2e3-4d05-9b8f-a9809e80dcc5
+ref table dim_products
+ref table dim_customers
+ref table Dim_Date
+ref table LocalDateTable_aee33abb-0cad-4c96-9e15-e241a0763492
+ref table _Measures
+ref table 'Freight Shock %'
+ref table forecast_monthly
+ref table forecast_product_demand
+ref table forecast_accuracy
+
+ref cultureInfo en-US
+

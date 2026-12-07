@@ -1,0 +1,330 @@
+table _Measures
+	lineageTag: ff93b14d-1582-453a-8902-407787fa4c17
+
+	measure 'Total Won Revenue (AED)' =
+			
+			CALCULATE(SUM(fact_sales[Net_Sales_AED]), fact_sales[Quote_Status] = "Won")
+		formatString: #,##0
+		lineageTag: a81236a5-6e47-4106-9dc7-2abb96eee21a
+
+	measure 'Total Landed COGS (AED)' =
+			
+			CALCULATE(SUM(fact_sales[Landed_COGS_AED]), fact_sales[Quote_Status] = "Won")
+		formatString: #,##0
+		lineageTag: 62d37e5d-03a3-44e6-a400-68185eb8a684
+
+	measure 'Gross Profit (AED)' =
+			
+			[Total Won Revenue (AED)] - [Total Landed COGS (AED)]
+		formatString: #,##0
+		lineageTag: 3b82500d-aca8-470d-b67a-d26bd3474214
+
+	measure 'Gross Margin %' =
+			
+			DIVIDE([Gross Profit (AED)], [Total Won Revenue (AED)], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 78aa317e-cca2-4cec-9b4d-b2036fcc93d4
+
+	measure 'Tender Win Rate %' =
+			
+			VAR WonTenders = CALCULATE(COUNTROWS(fact_sales), fact_sales[Quote_Status] = "Won", fact_sales[Channel] IN {"Govt Tender", "Private Tender"})
+			VAR ClosedTenders = CALCULATE(COUNTROWS(fact_sales), fact_sales[Quote_Status] IN {"Won", "Lost"}, fact_sales[Channel] IN {"Govt Tender", "Private Tender"})
+			RETURN DIVIDE(WonTenders, ClosedTenders, 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6e6e99da-9f81-4bc4-b2f8-4c1d7848df20
+
+	measure 'Total Stock Value (AED)' =
+			
+			SUM(fact_inventory_fefo[Stock_Value_AED])
+		formatString: #,##0
+		lineageTag: 1908d5d8-ad97-4248-a574-f12f7f9b8778
+
+	measure 'Expiry Risk <90D (AED)' =
+			
+			CALCULATE(
+			    SUM(fact_inventory_fefo[Stock_Value_AED]),
+			    fact_inventory_fefo[Expiry_Bucket] IN {"Expired", "0-30 Days", "31-60 Days", "61-90 Days"}
+			)
+		formatString: #,##0
+		lineageTag: 2380ff89-9ae6-4665-9b92-ff834053a3df
+
+	measure 'SKUs Below Reorder' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(fact_inventory_fefo[SKU_ID]),
+			    FILTER(fact_inventory_fefo, fact_inventory_fefo[Closing_Stock] < fact_inventory_fefo[Reorder_Point])
+			)
+		formatString: 0
+		lineageTag: 41cb237a-534e-4d4a-a9fd-770c86caa1d4
+
+	measure 'Delivery OTIF %' =
+			
+			VAR MetCount = CALCULATE(COUNTROWS(fact_sales), fact_sales[OTIF_Met] = "Yes")
+			VAR TotalDelivered = CALCULATE(COUNTROWS(fact_sales), fact_sales[Quote_Status] = "Won")
+			RETURN DIVIDE(MetCount, TotalDelivered, 0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 503bbf46-8a0d-4f68-9584-37dc9209d186
+
+	measure 'Overdue Receivables (AED)' =
+			
+			CALCULATE(SUM(fact_sales[Gross_Invoice_AED]), fact_sales[Payment_Status] = "Overdue")
+		formatString: #,##0
+		lineageTag: 937c8191-a7b5-45c9-b96a-b1072604d891
+
+	measure 'Avg Lead Time Variance (Days)' =
+			
+			AVERAGE(fact_purchase_imports[Lead_Time_Variance_Days])
+		formatString: 0.0
+		lineageTag: 109f959b-e8ee-4a05-8991-851c0728979e
+
+	measure 'Service SLA %' =
+			
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_service_sla), fact_service_sla[SLA_Met] = "Yes"),
+			    COUNTROWS(fact_service_sla),
+			    0
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c8d36d2a-5704-4d00-97a7-07f81ebeb0fb
+
+	measure 'Simulated Gross Margin %' =
+			
+			VAR AdjustedCOGS = [Total Landed COGS (AED)] * (1 + 'Freight Shock %'[Freight Shock % Value])
+			RETURN DIVIDE([Total Won Revenue (AED)] - AdjustedCOGS, [Total Won Revenue (AED)], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 31f6d1d3-9269-49c7-81ea-0898c684ad6f
+
+	measure 'Total Service Tickets' = COUNTROWS(fact_service_sla)
+		formatString: 0
+		lineageTag: a8dec6c4-b850-409f-9a98-fef5cf5270e6
+
+	measure 'Avg Resolution (Hrs)' = AVERAGE(fact_service_sla[Actual_Resolution_Hours])
+		formatString: 0.0
+		lineageTag: 1d998f77-871f-4b8c-8378-d2f3511fa18c
+
+	/// Count of inventory batch records whose Batch_Lot_ID was missing and flagged UNASSIGNED-AUDIT in the silver layer.
+	measure 'Unassigned Audit Batches' =
+			
+			CALCULATE(COUNTROWS(fact_inventory_fefo), fact_inventory_fefo[Batch_Lot_ID] = "UNASSIGNED-AUDIT")
+		formatString: 0
+		lineageTag: 12ea9e13-cfd7-4ca9-a0a3-9e3946ddb124
+
+	/// Count of service tickets resolved within SLA (SLA_Met = "Yes").
+	measure 'SLA Met Tickets' =
+			
+			CALCULATE(COUNTROWS(fact_service_sla), fact_service_sla[SLA_Met] = "Yes")
+		formatString: 0
+		lineageTag: 1d319f4d-d607-47c1-9007-8c79b695bbb0
+
+	/// Report helper: number of inventory rows that are expired, expire within 90 days, or carry an UNASSIGNED-AUDIT batch. Used as a visual-level filter on the FEFO watchlist table.
+	measure 'FEFO Watchlist Rows' =
+			
+			COUNTROWS(
+			    FILTER(
+			        fact_inventory_fefo,
+			        fact_inventory_fefo[Expiry_Bucket] IN {"Expired", "0-30 Days", "31-60 Days", "61-90 Days"}
+			            || fact_inventory_fefo[Batch_Lot_ID] = "UNASSIGNED-AUDIT"
+			    )
+			)
+		formatString: 0
+		lineageTag: 5c63f8db-8e95-4185-ac6c-ce8d2398af43
+
+	/// Number of distinct products (SKUs) with at least one won sale.
+	measure 'Active Products Sold' =
+			
+			CALCULATE(DISTINCTCOUNT(fact_sales[SKU_ID]), fact_sales[Quote_Status] = "Won")
+		formatString: #,##0
+		lineageTag: e560b36e-501a-4eda-a340-487aa911e69f
+
+	/// Total quantity sold on won orders.
+	measure 'Total Units Sold' =
+			
+			CALCULATE(SUM(fact_sales[Qty]), fact_sales[Quote_Status] = "Won")
+		formatString: #,##0
+		lineageTag: 3c235df9-04d8-4de0-8c2c-e9f94047f1d5
+
+	/// Share of won revenue that comes from consumable products (dim_products[Is_Consumable] = "Yes").
+	measure 'Consumables Sales Share %' =
+			
+			DIVIDE(
+			    CALCULATE([Total Won Revenue (AED)], KEEPFILTERS(dim_products[Is_Consumable] = "Yes")),
+			    CALCULATE([Total Won Revenue (AED)], REMOVEFILTERS(dim_products[Is_Consumable])),
+			    0
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 69a02143-12dd-4717-a0c2-e3cdd71bb10b
+
+	/// Report helper: rank of each product by won revenue within the current filters (1 = highest). Used for Top 10 visual filters.
+	measure 'Product Sales Rank' =
+			
+			IF(
+			    NOT ISBLANK([Total Won Revenue (AED)]),
+			    RANKX(ALLSELECTED(dim_products[Product_Name]), [Total Won Revenue (AED)], , DESC, Skip)
+			)
+		formatString: 0
+		lineageTag: fa27bf46-29bf-49d9-adee-1d6b94666489
+
+	/// Report helper: rank of each product by number of service tickets within the current filters (1 = most). Used for Top 10 visual filters.
+	measure 'Product Repair Rank' =
+			
+			IF(
+			    NOT ISBLANK([Total Service Tickets]),
+			    RANKX(ALLSELECTED(dim_products[Product_Name]), [Total Service Tickets], , DESC, Skip)
+			)
+		formatString: 0
+		lineageTag: dc5729d3-fe08-4f9f-936e-46f90c1632a8
+
+	/// Overdue invoices whose due date is more than one year before the 30-Nov-2026 snapshot.
+	measure 'Overdue Over 1 Year (AED)' =
+			
+			CALCULATE([Overdue Receivables (AED)], fact_sales[Due_Date] < DATE(2025, 11, 30))
+		formatString: #,##0
+		lineageTag: a505bde3-84b1-4942-967d-95edd5e3c921
+
+	/// Share of import POs delivered on or before the contracted lead time.
+	measure 'Supplier On-Time %' =
+			
+			DIVIDE(
+			    CALCULATE(COUNTROWS(fact_purchase_imports), fact_purchase_imports[Supplier_On_Time] = "Yes"),
+			    COUNTROWS(fact_purchase_imports)
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b413c1ae-ec61-48a8-870c-16999b2deaf9
+
+	/// Stock value of batches that are already past expiry.
+	measure 'Expired Stock Value (AED)' =
+			
+			CALCULATE([Total Stock Value (AED)], fact_inventory_fefo[Expiry_Bucket] = "Expired")
+		formatString: #,##0
+		lineageTag: 06763190-a31b-47f7-9d1a-1d150d470936
+
+	/// Days of stock on hand: stock value / landed COGS of the 12 months to the 30-Nov-2026 snapshot x 365. Ignores the date slicer (snapshot metric).
+	measure 'Stock Days on Hand' =
+			
+			VAR Cogs12M = CALCULATE([Total Landed COGS (AED)], REMOVEFILTERS(Dim_Date), fact_sales[Order_Date] > DATE(2025, 11, 30))
+			RETURN DIVIDE([Total Stock Value (AED)], Cogs12M) * 365
+		formatString: #,##0
+		lineageTag: cc6c8e29-5c67-47c2-9b79-b53249c7928b
+
+	/// Service tickets per 10 units sold (equipment reliability indicator).
+	measure 'Repairs per 10 Units Sold' =
+			
+			DIVIDE([Total Service Tickets], [Total Units Sold]) * 10
+		formatString: 0.0
+		lineageTag: 0c43b50e-9506-47d9-a830-98646c53b9e4
+
+	/// Profit margin after applying the selected shipping-cost change to the freight share of landed cost only (freight share taken from all import POs).
+	measure 'Profit Margin After Freight Change %' =
+			
+			VAR FreightShare = CALCULATE(DIVIDE(SUM(fact_purchase_imports[Freight_Cost_AED]), SUM(fact_purchase_imports[Total_Landed_Cost_AED])), ALL(fact_purchase_imports))
+			VAR AdjustedCOGS = [Total Landed COGS (AED)] * (1 + 'Freight Shock %'[Freight Shock % Value] * FreightShare)
+			RETURN DIVIDE([Total Won Revenue (AED)] - AdjustedCOGS, [Total Won Revenue (AED)], 0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 32a1a4d6-41c3-4840-91bc-2212dcfd3a24
+
+	/// Actual monthly value of the metric on the forecast page (filter forecast_monthly[Metric]).
+	measure 'Forecast Page Actual' = SUM(forecast_monthly[Actual])
+		formatString: #,##0
+		lineageTag: 6ee8ebfd-c243-4ae2-8e0f-f6c84f9d279d
+
+	/// Forecast monthly value (joined to the last actual month so the lines connect).
+	measure 'Forecast Page Forecast' = SUM(forecast_monthly[Forecast])
+		formatString: #,##0
+		lineageTag: b56c73aa-b42a-43b2-b07b-34821b23640d
+
+	/// Lower end of the 80% forecast range.
+	measure 'Forecast Page Low' = SUM(forecast_monthly[Forecast_Low])
+		formatString: #,##0
+		lineageTag: 94c768a2-e120-460c-a7a9-7becd57e2345
+
+	/// Upper end of the 80% forecast range.
+	measure 'Forecast Page High' = SUM(forecast_monthly[Forecast_High])
+		formatString: #,##0
+		lineageTag: 0effb5af-2586-452f-9fc8-28214193739f
+
+	/// Forecast won sales for the 12 months after the last actual month.
+	measure 'Forecast Sales Next 12M (AED)' = CALCULATE(SUM(forecast_monthly[Forecast]), forecast_monthly[Metric] = "Sales (AED)", ISBLANK(forecast_monthly[Actual]))
+		formatString: #,##0
+		lineageTag: 75ad14da-c7b8-41b5-a877-8cac48aefab1
+
+	/// Forecast next-12-month sales vs actual sales in the last 12 months.
+	measure 'Forecast Sales Growth %' =
+			
+			VAR LastActual = CALCULATE(MAX(forecast_monthly[Month_Date]), forecast_monthly[Metric] = "Sales (AED)", NOT ISBLANK(forecast_monthly[Actual]), REMOVEFILTERS(forecast_monthly))
+			VAR Last12 = CALCULATE(SUM(forecast_monthly[Actual]), forecast_monthly[Metric] = "Sales (AED)", forecast_monthly[Month_Date] > EDATE(LastActual, -12), REMOVEFILTERS(forecast_monthly))
+			VAR Next12 = [Forecast Sales Next 12M (AED)]
+			RETURN IF(NOT ISBLANK(Next12), DIVIDE(Next12, Last12) - 1)
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: a2512e6b-018a-47f2-9100-cc026675bd0b
+
+	/// Month with the highest forecast sales in the next 12 months.
+	measure 'Forecast Peak Sales Month' =
+			
+			VAR Future = CALCULATETABLE(forecast_monthly, forecast_monthly[Metric] = "Sales (AED)", ISBLANK(forecast_monthly[Actual]), REMOVEFILTERS(forecast_monthly))
+			VAR Peak = TOPN(1, Future, forecast_monthly[Forecast], DESC)
+			RETURN FORMAT(MAXX(Peak, forecast_monthly[Month_Date]), "MMM-yy")
+		lineageTag: c1e5853f-464a-42ff-964f-e69cd0f7fa74
+
+	/// Value of stock above 6 months of forecast demand (policy: hold 4-6 months of cover).
+	measure 'Excess Stock vs Forecast (AED)' = SUM(forecast_product_demand[Excess_Value_AED])
+		formatString: #,##0
+		lineageTag: 602d1462-ee90-4c3f-8cee-d8da32d57409
+
+	/// Forecast units needed in the next 6 months.
+	measure 'Forecast Units Next 6M' = SUM(forecast_product_demand[Forecast_Units_Next_6M])
+		formatString: #,##0
+		lineageTag: acfdfbdc-06f9-49ad-b678-71480ef5d3af
+
+	/// Months current stock will last at forecast demand (network level).
+	measure 'Months of Stock Cover' = DIVIDE(SUM(forecast_product_demand[Current_Stock_Units]), SUM(forecast_product_demand[Forecast_Units_Next_6M]) / 6)
+		formatString: 0.0
+		lineageTag: eb4e7316-b0fd-4e32-b3fd-a54fd6e72194
+
+	/// [generated by scripts/build_product_images.js] Product illustration for the selected product (SVG data URI, ImageUrl).
+	measure 'Product Photo' =
+			SWITCH(
+			    SELECTEDVALUE(dim_products[SKU_ID]),
+			    "SKU-001", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%230D9488'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%230D9488'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'24'%20y%3D'20'%20width%3D'48'%20height%3D'34'%20rx%3D'5'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpolyline%20points%3D'30%2C40%2038%2C40%2042%2C30%2048%2C48%2052%2C36%2056%2C40%2066%2C40'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M48%2054%20V64%20M34%2070%20H62'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M72%2034%20C84%2034%2084%2058%2070%2064'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-002", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%230D9488'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%230D9488'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'16'%20y%3D'22'%20width%3D'64'%20height%3D'42'%20rx%3D'6'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpolyline%20points%3D'22%2C44%2032%2C44%2036%2C34%2042%2C54%2048%2C40%2052%2C44%2074%2C44'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M48%2064%20V72%20M36%2074%20H60'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-003", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%230D9488'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%230D9488'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'18'%20y%3D'38'%20width%3D'60'%20height%3D'30'%20rx%3D'5'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Crect%20x%3D'26'%20y%3D'26'%20width%3D'34'%20height%3D'8'%20rx%3D'3'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M60%2030%20H72%20M72%2024%20V36'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'53'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M48%2053%20H70'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-004", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23E11D48'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23E11D48'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'20'%20y%3D'28'%20width%3D'56'%20height%3D'44'%20rx%3D'8'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpolygon%20points%3D'52%2C32%2036%2C54%2047%2C54%2043%2C68%2060%2C44%2049%2C44'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-005", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%232563EB'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%232563EB'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'22'%20y%3D'20'%20width%3D'52'%20height%3D'34'%20rx%3D'4'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M16%2064%20H80%20L74%2072%20H22%20Z'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M38%2048%20L48%2028%20L58%2048%20Q48%2052%2038%2048%20Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-006", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%232563EB'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%232563EB'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'18'%20y%3D'30'%20width%3D'60'%20height%3D'38'%20rx%3D'6'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M28%2030%20V20%20H68%20V30'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpolyline%20points%3D'24%2C22%2030%2C22%2033%2C16%2037%2C26%2040%2C22%2046%2C22'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%20transform%3D'translate(14%200)'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'56'%20r%3D'4'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M42%2056%20H68'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-007", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%237C3AED'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%237C3AED'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'18'%20y%3D'46'%20width%3D'46'%20height%3D'26'%20rx%3D'7'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'59'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M64%2056%20C82%2056%2082%2034%2068%2028'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M58%2022%20Q68%2014%2078%2022%20Q78%2034%2068%2036%20Q58%2034%2058%2022%20Z'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-008", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%237C3AED'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%237C3AED'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'16'%20y%3D'40'%20width%3D'54'%20height%3D'32'%20rx%3D'7'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'56'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'46'%20cy%3D'56'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M70%2050%20C84%2050%2084%2028%2070%2024%20M70%2024%20H58'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-009", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%237C3AED'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%237C3AED'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'30'%20y%3D'16'%20width%3D'36'%20height%3D'62'%20rx%3D'9'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M38%2030%20H58%20M38%2038%20H58'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'42'%20cy%3D'58'%20r%3D'4'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'54'%20cy%3D'52'%20r%3D'3'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'52'%20cy%3D'64'%20r%3D'2.5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M34%2078%20V82%20M62%2078%20V82'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-010", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%231E3A8A'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%231E3A8A'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'16'%20y%3D'42'%20width%3D'44'%20height%3D'30'%20rx%3D'6'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'57'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M60%2052%20C70%2052%2070%2036%2076%2030'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M74%2016%20L80%2024%20M82%2020%20L76%2030%20M70%2022%20L78%2026'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-011", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%231E3A8A'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%231E3A8A'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M48%2014%20V26%20M48%2026%20C34%2026%2030%2036%2030%2044%20M48%2026%20C62%2026%2066%2036%2066%2044'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'56'%20r%3D'13'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'66'%20cy%3D'56'%20r%3D'13'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'56'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'66'%20cy%3D'56'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-012", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%231E3A8A'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%231E3A8A'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'28'%20y%3D'16'%20width%3D'40'%20height%3D'56'%20rx%3D'6'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Crect%20x%3D'34'%20y%3D'22'%20width%3D'28'%20height%3D'16'%20rx%3D'3'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M36%2048%20H60%20M36%2056%20H52'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'78'%20r%3D'4'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'62'%20cy%3D'78'%20r%3D'4'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-013", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M20%2070%20C20%2040%2030%2026%2048%2026%20C66%2026%2076%2040%2076%2070'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M24%2052%20l6%203%20M26%2044%20l6%204%20M31%2036%20l5%205%20M38%2030%20l4%206%20M48%2028%20v6%20M58%2030%20l-4%206%20M65%2036%20l-5%205%20M70%2044%20l-6%204%20M72%2052%20l-6%203'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Crect%20x%3D'14'%20y%3D'68'%20width%3D'12'%20height%3D'8'%20rx%3D'2'%20fill%3D'%23FFFFFF'%2F%3E%3Crect%20x%3D'70'%20y%3D'68'%20width%3D'12'%20height%3D'8'%20rx%3D'2'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-014", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cellipse%20cx%3D'48'%20cy%3D'26'%20rx%3D'20'%20ry%3D'7'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M28%2026%20V68%20Q48%2078%2068%2068%20V26'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M34%2040%20H62%20M34%2050%20H62%20M34%2060%20H62'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M48%2014%20V19%20M48%2075%20V82'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-015", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'42'%20r%3D'15'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'34'%20cy%3D'42'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Ccircle%20cx%3D'62'%20cy%3D'58'%20r%3D'15'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'62'%20cy%3D'58'%20r%3D'5'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M34%2057%20C34%2072%2050%2076%2050%2076'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-016", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M24%2040%20Q24%2028%2040%2028%20H56%20Q66%2028%2066%2040%20V52%20Q66%2062%2056%2062%20H40%20Q24%2062%2024%2052%20Z'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M66%2046%20C78%2046%2080%2060%2080%2074'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'44'%20cy%3D'45'%20r%3D'6'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-017", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M48%2020%20C64%2020%2072%2044%2070%2060%20Q66%2074%2048%2074%20Q30%2074%2026%2060%20C24%2044%2032%2020%2048%2020%20Z'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M26%2046%20H14%20M70%2046%20H82'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'48'%20cy%3D'58'%20r%3D'6'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-018", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Crect%20x%3D'18'%20y%3D'24'%20width%3D'26'%20height%3D'38'%20rx%3D'7'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Crect%20x%3D'52'%20y%3D'24'%20width%3D'26'%20height%3D'38'%20rx%3D'7'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M31%2062%20C31%2074%2048%2074%2048%2080%20M65%2062%20C65%2074%2048%2074%2048%2080'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-019", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M40%2016%20H56%20V26%20L62%2034%20V76%20Q62%2080%2058%2080%20H38%20Q34%2080%2034%2076%20V34%20L40%2026%20Z'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M34%2048%20H62'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M48%2056%20Q42%2064%2048%2070%20Q54%2064%2048%2056%20Z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E",
+			    "SKU-020", "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2096%2096'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23D97706'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23D97706'%20stop-opacity%3D'0.78'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'96'%20height%3D'96'%20rx%3D'20'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M24%2060%20A24%2024%200%200%201%2072%2044'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3Ccircle%20cx%3D'72'%20cy%3D'44'%20r%3D'3'%20fill%3D'%23FFFFFF'%2F%3E%3Cpath%20d%3D'M24%2060%20C30%2070%2036%2052%2044%2064%20S58%2058%2062%2072%20S72%2070%2076%2078'%20fill%3D'none'%20stroke%3D'%23FFFFFF'%20stroke-width%3D'4'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E",
+			    BLANK()
+			)
+		lineageTag: 46b0ca3d-1cc4-4084-8631-f1772dd34d03
+		dataCategory: ImageUrl
+
+	column Column1
+		dataType: string
+		lineageTag: 6b54cc83-114b-42fd-8eca-c57ad7efdf4e
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

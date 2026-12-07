@@ -1,0 +1,75 @@
+table dim_customers
+	lineageTag: 57c4ee3c-aebf-4cd5-be19-75461450546b
+
+	column Customer_ID
+		dataType: string
+		lineageTag: 8833fd1b-0740-44a6-90ff-17f1f1581f5b
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Name
+		dataType: string
+		lineageTag: 19d07cfe-e42d-4571-8bf4-3397842716c1
+		summarizeBy: none
+		sourceColumn: Customer_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 5e8d2561-6c33-42a0-bb73-d9c63ada3b40
+		summarizeBy: none
+		sourceColumn: Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 01b7f685-43d2-48a5-aeb1-93465ff76d74
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 1cb8be1b-24f7-4f5c-88da-ec6d1c39d36d
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Credit_Terms_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 7355b350-5b94-4aba-9d8a-f9436be0948b
+		summarizeBy: sum
+		sourceColumn: Credit_Terms_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tax_ID_TRN
+		dataType: double
+		lineageTag: e02713c0-f54a-4de1-9830-aefba899d632
+		summarizeBy: sum
+		sourceColumn: Tax_ID_TRN
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_dim_customers = Source{[Schema="medaxis_gold",Item="dim_customers"]}[Data]
+				in
+				    medaxis_gold_dim_customers
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

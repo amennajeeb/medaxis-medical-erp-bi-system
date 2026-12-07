@@ -1,0 +1,27 @@
+# Secrets / local config
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Power BI local cache and settings (PBIP is the source of truth)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Raw captures and tool output
+video/assets/
+video/check.json
+
+# Personal notes
+docs/LinkedIn_Post.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,105 @@
+/// Per-product demand forecast for the next 6 months vs current network stock (scripts/05_forecast.py). Policy: keep 4-6 months of cover.
+table forecast_product_demand
+	lineageTag: 52be543a-a13d-4411-a675-f886af39ef93
+
+	column SKU_ID
+		dataType: string
+		lineageTag: 8acc9f1d-56ea-49f5-9982-a212d3f6e1f9
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Units_Last_12M
+		dataType: double
+		formatString: #,##0
+		lineageTag: e5c7574c-3adb-4b1a-a149-b13f0e190402
+		summarizeBy: sum
+		sourceColumn: Units_Last_12M
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast_Units_Next_6M
+		dataType: double
+		formatString: #,##0
+		lineageTag: b125bf52-a89d-425a-9ce0-463ce7dbb0f5
+		summarizeBy: sum
+		sourceColumn: Forecast_Units_Next_6M
+
+		annotation SummarizationSetBy = Automatic
+
+	column Current_Stock_Units
+		dataType: double
+		formatString: #,##0
+		lineageTag: bff11ba1-404e-48f3-8c5a-8774397bf922
+		summarizeBy: sum
+		sourceColumn: Current_Stock_Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Months_of_Cover
+		dataType: double
+		formatString: 0.0
+		lineageTag: 64a398ae-0356-4032-8877-6fb01f0cd9dc
+		summarizeBy: sum
+		sourceColumn: Months_of_Cover
+
+		annotation SummarizationSetBy = Automatic
+
+	column Suggested_Order_Units
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 78ee3365-5383-439d-837b-4bca5f1ac4ab
+		summarizeBy: sum
+		sourceColumn: Suggested_Order_Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Excess_Units
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 12c43ca4-5ae0-4246-8749-2f75bcb3b61f
+		summarizeBy: sum
+		sourceColumn: Excess_Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Excess_Value_AED
+		dataType: double
+		formatString: #,##0
+		lineageTag: 20bc08ae-bc9b-4e4a-93cc-18a75cba78cd
+		summarizeBy: sum
+		sourceColumn: Excess_Value_AED
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stock_Status
+		dataType: string
+		lineageTag: 3c83ddb1-c48a-4d0d-8ff6-fc98faeb58f0
+		summarizeBy: none
+		sourceColumn: Stock_Status
+		sortByColumn: Stock_Status_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stock_Status_Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a65219a6-4cd4-405b-be36-70a47223786b
+		summarizeBy: none
+		sourceColumn: Stock_Status_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast_product_demand = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    forecast_product_demand_tbl = Source{[Schema="medaxis_gold",Item="forecast_product_demand"]}[Data]
+				in
+				    forecast_product_demand_tbl
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,115 @@
+table dim_products
+	lineageTag: feb96d4e-999a-4069-8c5b-7af52f82f7ab
+
+	column SKU_ID
+		dataType: string
+		lineageTag: b701da5d-29e8-4c62-8c8d-065ef938e368
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: bdcf6f3b-49db-49a5-90bb-1be79c1f5c9a
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Division
+		dataType: string
+		lineageTag: 8c20eeb8-de21-47a0-bd89-cfe734aff791
+		summarizeBy: none
+		sourceColumn: Division
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 44606bfc-f866-4c69-8fb3-04276ed2a1b1
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origin_Country
+		dataType: string
+		lineageTag: 073d365a-116c-4480-b451-471d0ff7e45c
+		summarizeBy: none
+		sourceColumn: Origin_Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supplier_Currency
+		dataType: string
+		lineageTag: fa2be369-dc86-45e7-9c64-7f686dce42d0
+		summarizeBy: none
+		sourceColumn: Supplier_Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column List_Price_AED
+		dataType: int64
+		formatString: 0
+		lineageTag: abdf2fb6-e703-4e1d-b7df-2a3ecf582a49
+		summarizeBy: sum
+		sourceColumn: List_Price_AED
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Landed_Cost_AED
+		dataType: int64
+		formatString: 0
+		lineageTag: 9872a449-8992-4f49-aca6-63c981fa6903
+		summarizeBy: sum
+		sourceColumn: Unit_Landed_Cost_AED
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tracking
+		dataType: string
+		lineageTag: f069b571-f57a-4a6c-a320-551939f3f4cc
+		summarizeBy: none
+		sourceColumn: Tracking
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Consumable
+		dataType: string
+		lineageTag: d9d70c22-e341-479b-a457-53c3853f4fca
+		summarizeBy: none
+		sourceColumn: Is_Consumable
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_Class
+		dataType: string
+		lineageTag: 849eaa77-b0a1-4d45-a33f-d374350afcca
+		summarizeBy: none
+		sourceColumn: VAT_Class
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reorder_Point
+		dataType: int64
+		formatString: 0
+		lineageTag: f6dd47da-cb79-426c-a373-3dd225649f47
+		summarizeBy: sum
+		sourceColumn: Reorder_Point
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_dim_products = Source{[Schema="medaxis_gold",Item="dim_products"]}[Data]
+				in
+				    medaxis_gold_dim_products
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

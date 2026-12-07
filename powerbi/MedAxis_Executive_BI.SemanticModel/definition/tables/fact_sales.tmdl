@@ -1,0 +1,204 @@
+table fact_sales
+	lineageTag: 2a950476-22ba-4603-894f-1a216d334015
+
+	column Order_Reference
+		dataType: string
+		lineageTag: 29f09472-732d-4cc7-aea6-e1bd01eb0fc9
+		summarizeBy: none
+		sourceColumn: Order_Reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c4c55ae9-f1f5-443d-948b-6f038304255c
+		summarizeBy: none
+		sourceColumn: Order_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Quote_Status
+		dataType: string
+		lineageTag: a422b144-1047-43ed-967f-34919a84cc5b
+		summarizeBy: none
+		sourceColumn: Quote_Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: 1a506d46-8d0b-4d57-88c1-b0fe5609f972
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_ID
+		dataType: string
+		lineageTag: 16582d47-8006-4d5c-9061-691b9c54a53b
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: db0c84be-0df7-4f91-8265-9f4580b851d1
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e2c30e5-cb28-446f-8def-d7ad2ccac17d
+		summarizeBy: sum
+		sourceColumn: Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Landed_Cost_AED
+		dataType: double
+		lineageTag: 6ea07dbb-c3f3-42d6-81d3-a569f1c8b2af
+		summarizeBy: sum
+		sourceColumn: Unit_Landed_Cost_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Landed_COGS_AED
+		dataType: double
+		lineageTag: 38b918cb-38a5-41b3-b04f-759bee867019
+		summarizeBy: sum
+		sourceColumn: Landed_COGS_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Net_Sales_AED
+		dataType: double
+		lineageTag: 11d9d567-b277-4b8e-a87d-ecfad1665e37
+		summarizeBy: sum
+		sourceColumn: Net_Sales_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Gross_Profit_AED
+		dataType: double
+		lineageTag: 2639ed57-bd0c-46bb-ae9a-287638264852
+		summarizeBy: sum
+		sourceColumn: Gross_Profit_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VAT_Class
+		dataType: string
+		lineageTag: 249fb5ad-66b8-4668-8e6a-67a13cb36d41
+		summarizeBy: none
+		sourceColumn: VAT_Class
+
+		annotation SummarizationSetBy = Automatic
+
+	column VAT_Amount_AED
+		dataType: double
+		lineageTag: ae7f50cb-10cb-4e75-bbdd-18e35d9e92f4
+		summarizeBy: sum
+		sourceColumn: VAT_Amount_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Gross_Invoice_AED
+		dataType: double
+		formatString: #,##0
+		lineageTag: 707d0966-ba35-4352-803c-58f188c7b095
+		summarizeBy: sum
+		sourceColumn: Gross_Invoice_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Due_Date
+		dataType: dateTime
+		formatString: dd-MMM-yy
+		lineageTag: b6862f5d-8c04-4f9f-912b-b0ee00f91517
+		summarizeBy: none
+		sourceColumn: Due_Date
+
+		variation Variation
+			isDefault
+			relationship: 59bdca7e-2996-4272-83ce-f81e0fd54d84
+			defaultHierarchy: LocalDateTable_11d8a780-7dcf-42c6-8540-635b968beceb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Payment_Status
+		dataType: string
+		lineageTag: 73535ebc-3b07-42e4-b6f0-f96fabc7a447
+		summarizeBy: none
+		sourceColumn: Payment_Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column OTIF_Met
+		dataType: string
+		lineageTag: 13ad2662-9a4e-4e82-a7d6-81a8bfeaa4ed
+		summarizeBy: none
+		sourceColumn: OTIF_Met
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Age band of an overdue invoice at the 30-Nov-2026 data snapshot (blank when not overdue).
+	column Overdue_Age_Band =
+			VAR d = DATEDIFF(fact_sales[Due_Date], DATE(2026, 11, 30), DAY)
+			RETURN
+			    IF(
+			        fact_sales[Payment_Status] = "Overdue",
+			        SWITCH(TRUE(), d <= 30, "1-30 days", d <= 90, "31-90 days", d <= 180, "91-180 days", d <= 365, "181-365 days", "Over 1 year")
+			    )
+		dataType: string
+		lineageTag: 0be12afe-6eb9-4b7d-a162-e89d8f87f61a
+		summarizeBy: none
+		sortByColumn: Overdue_Age_Sort
+
+	/// Sort order for Overdue_Age_Band.
+	column Overdue_Age_Sort =
+			VAR d = DATEDIFF(fact_sales[Due_Date], DATE(2026, 11, 30), DAY)
+			RETURN
+			    IF(
+			        fact_sales[Payment_Status] = "Overdue",
+			        SWITCH(TRUE(), d <= 30, 1, d <= 90, 2, d <= 180, 3, d <= 365, 4, 5)
+			    )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c6999d16-f596-4a54-99e4-90eca8bb0d04
+		summarizeBy: none
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_fact_sales = Source{[Schema="medaxis_gold",Item="fact_sales"]}[Data]
+				in
+				    medaxis_gold_fact_sales
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

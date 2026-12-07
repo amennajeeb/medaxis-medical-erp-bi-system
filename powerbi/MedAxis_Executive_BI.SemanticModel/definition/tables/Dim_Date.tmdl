@@ -1,0 +1,85 @@
+table Dim_Date
+	lineageTag: 7395f2ef-0e2b-463c-99ee-04fb3fe7fed7
+
+	column Date
+		formatString: General Date
+		lineageTag: 0a1d5e18-7c7e-4fbf-b77c-68d56a70f8ef
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: a4449598-ccf3-476b-8fcb-5f71b6fac5f7
+			defaultHierarchy: LocalDateTable_aee33abb-0cad-4c96-9e15-e241a0763492.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 50249ae9-c8ef-4b80-8469-bfd0fc1216f2
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: e1eeb705-d7d0-4793-804a-7fb43480095d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Num
+		formatString: 0
+		lineageTag: a84b3427-9c99-4298-ab7a-ce034a6779de
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month_Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Short
+		lineageTag: f3e1377f-bff1-451e-8dee-d828114e44ac
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month_Short]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year_Month
+		lineageTag: a5cc540f-c58e-4175-8d2e-72a9d509ec22
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year_Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Short month label for chart axes (e.g. Jan-25); sorts chronologically by Year_Month.
+	column Month_Label
+		lineageTag: 0481eded-72b8-423d-b38c-287d6911f089
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month_Label]
+		sortByColumn: Year_Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS(
+				    CALENDAR(DATE(2025, 1, 1), DATE(2026, 12, 31)),
+				    "Year", YEAR([Date]),
+				    "Quarter", "Q" & FORMAT([Date], "Q"),
+				    "Month_Num", MONTH([Date]),
+				    "Month_Short", FORMAT([Date], "MMM"),
+				    "Year_Month", FORMAT([Date], "YYYY-MM"),
+				    "Month_Label", FORMAT([Date], "MMM-yy")
+				)
+
+	annotation PBI_Id = a61600af55184653aef8fefa5720fd5c
+

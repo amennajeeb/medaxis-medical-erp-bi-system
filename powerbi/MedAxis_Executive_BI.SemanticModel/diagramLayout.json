@@ -1,0 +1,171 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 871.20001220703125,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 50,
+            "y": 50.911115594979833
+          },
+          "nodeIndex": "dim_customers",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 733.41471221515417,
+            "y": 232.58976496253712
+          },
+          "nodeIndex": "dim_products",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1087.7134698653563,
+            "y": 232.49046897857488
+          },
+          "nodeIndex": "fact_inventory_fefo",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 979.86965185628549,
+            "y": 582.78382138404
+          },
+          "nodeIndex": "fact_purchase_imports",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 449.25171177350626,
+            "y": -50
+          },
+          "nodeIndex": "fact_sales",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.13844670383463,
+            "y": 300.1878793246849
+          },
+          "nodeIndex": "fact_service_sla",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1321.7134698653563,
+            "y": 366.39191069202
+          },
+          "nodeIndex": "Dim_Date",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1555.7134698653563,
+            "y": 414.39191069202
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "ff93b14d-1582-453a-8902-407787fa4c17",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1789.7134698653563,
+            "y": 354.39191069202
+          },
+          "nodeIndex": "Freight Shock %",
+          "nodeLineageTag": "52a8cc5e-d436-4f36-973d-94d5a4709a0f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2023.7134698653563,
+            "y": 330.39191069202
+          },
+          "nodeIndex": "forecast_accuracy",
+          "nodeLineageTag": "2817f22f-46d6-46d3-a58b-e89336457349",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2307.7134698653563,
+            "y": 354.39191069202
+          },
+          "nodeIndex": "forecast_monthly",
+          "nodeLineageTag": "cfe50384-dcff-4723-936b-582b6a423b06",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2591.7134698653563,
+            "y": 316.39191069202
+          },
+          "nodeIndex": "forecast_product_demand",
+          "nodeLineageTag": "52be543a-a13d-4411-a675-f886af39ef93",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,102 @@
+table fact_service_sla
+	lineageTag: 9c3098e0-b1e0-4f38-bb82-bd2d7a67a6bb
+
+	column Ticket_ID
+		dataType: string
+		lineageTag: 080952a3-5cac-4604-9140-a9dbdc6fb285
+		summarizeBy: none
+		sourceColumn: Ticket_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Service_Hub
+		dataType: string
+		lineageTag: b75e8079-d3a2-4b20-b304-f02451bf3850
+		summarizeBy: none
+		sourceColumn: Service_Hub
+
+		annotation SummarizationSetBy = Automatic
+
+	column Opened_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 86cec5dd-7135-417f-8889-ab0c16c05f50
+		summarizeBy: none
+		sourceColumn: Opened_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Customer_ID
+		dataType: string
+		lineageTag: 2d5a1766-1d23-4d55-9eb9-f5ec3c27dfae
+		summarizeBy: none
+		sourceColumn: Customer_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: 4e76ea81-6ac8-4a81-9716-2821cce9d4a1
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ticket_Type
+		dataType: string
+		lineageTag: 985c7d1c-0b3c-4faf-b9a2-b69f36dad763
+		summarizeBy: none
+		sourceColumn: Ticket_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assigned_Engineer
+		dataType: string
+		lineageTag: 91ec10d4-9e1b-4fbf-933c-116f3d9e47f6
+		summarizeBy: none
+		sourceColumn: Assigned_Engineer
+
+		annotation SummarizationSetBy = Automatic
+
+	column SLA_Target_Hours
+		dataType: int64
+		formatString: 0
+		lineageTag: b7600562-aedb-4279-bcbd-7e0dfcf83f76
+		summarizeBy: sum
+		sourceColumn: SLA_Target_Hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual_Resolution_Hours
+		dataType: double
+		lineageTag: 00e5e17f-59f1-41c5-974c-dd4108800be0
+		summarizeBy: sum
+		sourceColumn: Actual_Resolution_Hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SLA_Met
+		dataType: string
+		lineageTag: d7b49c6e-72e9-4205-af0f-520f38c85854
+		summarizeBy: none
+		sourceColumn: SLA_Met
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_service_sla = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_fact_service_sla = Source{[Schema="medaxis_gold",Item="fact_service_sla"]}[Data]
+				in
+				    medaxis_gold_fact_service_sla
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

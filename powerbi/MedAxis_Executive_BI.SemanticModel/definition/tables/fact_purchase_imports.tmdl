@@ -1,0 +1,143 @@
+table fact_purchase_imports
+	lineageTag: cb39c128-1f7b-4d8f-b47f-0933ecdd5ec0
+
+	column PO_Number
+		dataType: string
+		lineageTag: f76e6ce2-397b-492c-add5-1f4fde78d98b
+		summarizeBy: none
+		sourceColumn: PO_Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column PO_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 144c70b3-7224-4146-849c-e91b4db719a9
+		summarizeBy: none
+		sourceColumn: PO_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Supplier_Brand
+		dataType: string
+		lineageTag: 2e159875-345a-412a-bd22-3fdbfeb6ae72
+		summarizeBy: none
+		sourceColumn: Supplier_Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origin_Country
+		dataType: string
+		lineageTag: 15a2e3d6-266d-43e8-8743-cb53b183d38a
+		summarizeBy: none
+		sourceColumn: Origin_Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: 0170f48b-5a14-4043-b0e1-29a37945de98
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PO_Qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 988e7045-3e33-4a0d-897a-ac9e7c8da3b9
+		summarizeBy: sum
+		sourceColumn: PO_Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column FOB_Value_AED
+		dataType: double
+		lineageTag: c2313218-3916-4510-8850-30c4839e7dfa
+		summarizeBy: sum
+		sourceColumn: FOB_Value_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Freight_Cost_AED
+		dataType: double
+		lineageTag: 15eeeeed-4c90-4532-849d-86e168e85716
+		summarizeBy: sum
+		sourceColumn: Freight_Cost_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Customs_Clearing_AED
+		dataType: double
+		lineageTag: 186c53f4-b59d-49e8-80f3-be2a6e0d5dd4
+		summarizeBy: sum
+		sourceColumn: Customs_Clearing_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Total_Landed_Cost_AED
+		dataType: double
+		lineageTag: 41082284-1b00-40b6-8db0-b6d7998682c8
+		summarizeBy: sum
+		sourceColumn: Total_Landed_Cost_AED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Contracted_Lead_Time_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: d84eaa87-c72f-40c4-a8c2-de4fa9a9f220
+		summarizeBy: sum
+		sourceColumn: Contracted_Lead_Time_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual_Lead_Time_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c6d9ac1-e67e-4495-8f35-2ebfb569426b
+		summarizeBy: sum
+		sourceColumn: Actual_Lead_Time_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lead_Time_Variance_Days
+		dataType: int64
+		formatString: 0
+		lineageTag: 03e1848a-7df4-4221-a7b2-d9984443818c
+		summarizeBy: sum
+		sourceColumn: Lead_Time_Variance_Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supplier_On_Time
+		dataType: string
+		lineageTag: 0093bfbc-b5b2-4b69-bce6-4f6f9f0ba2ed
+		summarizeBy: none
+		sourceColumn: Supplier_On_Time
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_purchase_imports = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_fact_purchase_imports = Source{[Schema="medaxis_gold",Item="fact_purchase_imports"]}[Data]
+				in
+				    medaxis_gold_fact_purchase_imports
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

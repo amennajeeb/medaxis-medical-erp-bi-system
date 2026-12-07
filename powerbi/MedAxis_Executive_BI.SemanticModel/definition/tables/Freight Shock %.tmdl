@@ -1,0 +1,30 @@
+table 'Freight Shock %'
+	lineageTag: 52a8cc5e-d436-4f36-973d-94d5a4709a0f
+
+	measure 'Freight Shock % Value' = SELECTEDVALUE('Freight Shock %'[Freight Shock %], 0)
+		formatString: 0%
+		lineageTag: e42ad848-261f-4e4a-abf5-479277ceac29
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Freight Shock %'
+		formatString: 0%
+		lineageTag: 6ab74f3f-8839-4827-a8e6-1c31a1975fc1
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Freight Shock %' = calculated
+		mode: import
+		source = GENERATESERIES(-0.1, 0.25, 0.05)
+
+	annotation PBI_Id = 34c1bfbffc674c0e96e9bb6bfba880d3
+

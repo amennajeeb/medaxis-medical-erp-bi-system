@@ -1,0 +1,68 @@
+/// 12-month forecast written by scripts/05_forecast.py (actuals plus forecast with 80% range). One row per month and metric.
+table forecast_monthly
+	lineageTag: cfe50384-dcff-4723-936b-582b6a423b06
+
+	column Month_Date
+		dataType: dateTime
+		formatString: MMM-yy
+		lineageTag: b522d29a-3078-499b-a147-e16a73bfc181
+		summarizeBy: none
+		sourceColumn: Month_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metric
+		dataType: string
+		lineageTag: 0af76a98-8eba-4712-bb95-88f365229582
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: double
+		formatString: #,##0
+		lineageTag: f459b12a-0e7f-493b-a1d9-4ef9bb49c356
+		summarizeBy: sum
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast
+		dataType: double
+		formatString: #,##0
+		lineageTag: ba41b9fd-d504-4a23-be52-e00a269a1bea
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast_Low
+		dataType: double
+		formatString: #,##0
+		lineageTag: eef74f14-9f7c-4c37-9b25-d631b6b77e71
+		summarizeBy: sum
+		sourceColumn: Forecast_Low
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast_High
+		dataType: double
+		formatString: #,##0
+		lineageTag: 99997a78-9566-443b-b1d0-570ea703353d
+		summarizeBy: sum
+		sourceColumn: Forecast_High
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast_monthly = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    forecast_monthly_tbl = Source{[Schema="medaxis_gold",Item="forecast_monthly"]}[Data]
+				in
+				    forecast_monthly_tbl
+
+	annotation PBI_ResultType = Table
+

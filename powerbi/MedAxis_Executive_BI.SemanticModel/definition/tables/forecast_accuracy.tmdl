@@ -1,0 +1,85 @@
+/// Backtest of the forecast method: fitted on data to May-2026 and scored on Jun-Nov 2026 (scripts/05_forecast.py).
+table forecast_accuracy
+	lineageTag: 2817f22f-46d6-46d3-a58b-e89336457349
+
+	column Metric
+		dataType: string
+		lineageTag: 27d0fc66-ce06-4e80-9d66-706c867a3070
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Test_Period
+		dataType: string
+		lineageTag: 5598e392-1fd8-4e7c-b344-2608250931a3
+		summarizeBy: none
+		sourceColumn: Test_Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monthly_Error_Pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: beb320c7-8953-4490-b0a0-6e1b833fb8c7
+		summarizeBy: sum
+		sourceColumn: Monthly_Error_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Same_Month_Last_Year_Error_Pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 970105f2-a16b-43bf-b24f-bec1ce3657af
+		summarizeBy: sum
+		sourceColumn: Same_Month_Last_Year_Error_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Six_Month_Total_Error_Pct
+		dataType: double
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: b29604c3-5365-4959-be20-a2fe7a01fa57
+		summarizeBy: sum
+		sourceColumn: Six_Month_Total_Error_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Months_Inside_Range_Pct
+		dataType: double
+		formatString: 0%
+		lineageTag: 1ad37c50-e746-4de4-9ec6-80aa9ff614e3
+		summarizeBy: sum
+		sourceColumn: Months_Inside_Range_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Six_Month_Actual
+		dataType: double
+		formatString: #,##0
+		lineageTag: 26f57c66-a97c-41b5-94da-4068ed8808b6
+		summarizeBy: sum
+		sourceColumn: Six_Month_Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Six_Month_Forecast
+		dataType: double
+		formatString: #,##0
+		lineageTag: 11329891-ec79-41ef-8bc5-703549ecfbaf
+		summarizeBy: sum
+		sourceColumn: Six_Month_Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast_accuracy = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    forecast_accuracy_tbl = Source{[Schema="medaxis_gold",Item="forecast_accuracy"]}[Data]
+				in
+				    forecast_accuracy_tbl
+
+	annotation PBI_ResultType = Table
+

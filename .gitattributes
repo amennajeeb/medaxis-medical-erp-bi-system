@@ -1,0 +1,8 @@
+* text=auto
+*.tmdl text eol=crlf
+*.pbip text eol=crlf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.mp3 binary
+*.xlsx binary

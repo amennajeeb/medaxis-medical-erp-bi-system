@@ -1,0 +1,172 @@
+table fact_inventory_fefo
+	lineageTag: a82c0b32-5b19-4ede-9165-1e2333bdb7ed
+
+	column Batch_Lot_ID
+		dataType: string
+		lineageTag: 70f8d1b4-0acb-4fd6-b704-7d3e9f00ac68
+		summarizeBy: none
+		sourceColumn: Batch_Lot_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Warehouse
+		dataType: string
+		lineageTag: 8c9c1ab5-510a-431f-94d6-10a9d6c83053
+		summarizeBy: none
+		sourceColumn: Warehouse
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: 32f2dada-d86b-48aa-9816-09c9085298f5
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: 91b1e0f6-2988-4f9d-8f59-904da12725f1
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Division
+		dataType: string
+		lineageTag: efd7b36c-ef82-4265-8cc3-3c5ba22074d0
+		summarizeBy: none
+		sourceColumn: Division
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Consumable
+		dataType: string
+		lineageTag: 0b2cf253-2f26-461e-b319-edc43d17fd10
+		summarizeBy: none
+		sourceColumn: Is_Consumable
+
+		annotation SummarizationSetBy = Automatic
+
+	column Received_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 07075528-ad59-4ad7-b2be-f718cc1d3df8
+		summarizeBy: none
+		sourceColumn: Received_Date
+
+		variation Variation
+			isDefault
+			relationship: bfb96635-046f-497d-b293-d8dbebbe942e
+			defaultHierarchy: LocalDateTable_b17b660a-51c0-4d1e-b3fd-0d7161555d6d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Expiry_Date
+		dataType: dateTime
+		formatString: dd-MMM-yy
+		lineageTag: f1f8ec65-f589-41bd-a9ad-9922940c9623
+		summarizeBy: none
+		sourceColumn: Expiry_Date
+
+		variation Variation
+			isDefault
+			relationship: fc0c79d7-9e84-4fe8-8b72-901a15baff0a
+			defaultHierarchy: LocalDateTable_88736af3-a2e3-4d05-9b8f-a9809e80dcc5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Days_to_Expiry
+		dataType: int64
+		formatString: 0
+		lineageTag: bbfcc030-b651-44e8-a1d1-3d9a2895d6bb
+		summarizeBy: sum
+		sourceColumn: Days_to_Expiry
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expiry_Bucket
+		dataType: string
+		lineageTag: 33ef4ebd-9207-4c02-9c0b-52498b71f43b
+		summarizeBy: none
+		sourceColumn: Expiry_Bucket
+		sortByColumn: Expiry_Bucket_Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Closing_Stock
+		dataType: int64
+		formatString: 0
+		lineageTag: c3b6552a-efc6-42ef-8616-ffd803e40f08
+		summarizeBy: sum
+		sourceColumn: Closing_Stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reorder_Point
+		dataType: int64
+		formatString: 0
+		lineageTag: 4cb1db4e-4673-4bf6-a555-17002cbb77c6
+		summarizeBy: sum
+		sourceColumn: Reorder_Point
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit_Landed_Cost_AED
+		dataType: int64
+		formatString: 0
+		lineageTag: 18dc2eb3-3d0a-4522-85b7-cc6270fd511a
+		summarizeBy: sum
+		sourceColumn: Unit_Landed_Cost_AED
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stock_Value_AED
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 879b7d9b-de7d-496f-a810-76e9da1c82b3
+		summarizeBy: sum
+		sourceColumn: Stock_Value_AED
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Chronological sort order for Expiry_Bucket (Expired first, Non-Consumable last).
+	/// Mirrors the Expiry_Bucket CASE in sql/02_silver_cleaning.sql using the source columns, so it does not reference Expiry_Bucket (which sorts by this column).
+	column Expiry_Bucket_Sort =
+			VAR d = fact_inventory_fefo[Days_to_Expiry]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        fact_inventory_fefo[Is_Consumable] = "No", 7,
+			        ISBLANK(d), 6,
+			        d < 0, 1,
+			        d <= 30, 2,
+			        d <= 60, 3,
+			        d <= 90, 4,
+			        d <= 180, 5,
+			        6
+			    )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5807017a-4845-44b7-ae9c-5d440045a2c6
+		summarizeBy: none
+
+	partition fact_inventory_fefo = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "medaxis_gold", [ReturnSingleDatabase=true]),
+				    medaxis_gold_fact_inventory_fefo = Source{[Schema="medaxis_gold",Item="fact_inventory_fefo"]}[Data]
+				in
+				    medaxis_gold_fact_inventory_fefo
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

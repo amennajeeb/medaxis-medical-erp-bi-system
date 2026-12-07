@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU11",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "MedAxis_Pro_Theme-3471d6a5.json",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU11",
+          "path": "BaseThemes/Fluent2-CY26SU11.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "MedAxis_Pro_Theme-3471d6a5.json",
+          "path": "MedAxis_Pro_Theme-3471d6a5.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "MedAxis_BG_P1_Executive_Sales42392124150807919.png",
+          "path": "MedAxis_BG_P1_Executive_Sales42392124150807919.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P2_Inventory_FEFO50529730679094664.png",
+          "path": "MedAxis_BG_P2_Inventory_FEFO50529730679094664.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P3_Imports_AR14404277153057692.png",
+          "path": "MedAxis_BG_P3_Imports_AR14404277153057692.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P4_Service_SLAs70768849063598340.png",
+          "path": "MedAxis_BG_P4_Service_SLAs70768849063598340.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P5_Products62575414952856369.png",
+          "path": "MedAxis_BG_P5_Products62575414952856369.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P6_Risks05936483267405988.png",
+          "path": "MedAxis_BG_P6_Risks05936483267405988.png",
+          "type": "Image"
+        },
+        {
+          "name": "MedAxis_BG_P7_Forecast63506666750453940.png",
+          "path": "MedAxis_BG_P7_Forecast63506666750453940.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

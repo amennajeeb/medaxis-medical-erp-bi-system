@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MedAxis_Executive_BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9dcc7102-d522-4645-ac51-7fc1b33771b0"
+  }
+}

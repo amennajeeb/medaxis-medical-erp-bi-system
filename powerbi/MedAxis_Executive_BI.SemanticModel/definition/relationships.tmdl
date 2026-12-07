@@ -1,0 +1,60 @@
+relationship 59bdca7e-2996-4272-83ce-f81e0fd54d84
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_sales.Due_Date
+	toColumn: LocalDateTable_11d8a780-7dcf-42c6-8540-635b968beceb.Date
+
+relationship bfb96635-046f-497d-b293-d8dbebbe942e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_inventory_fefo.Received_Date
+	toColumn: LocalDateTable_b17b660a-51c0-4d1e-b3fd-0d7161555d6d.Date
+
+relationship fc0c79d7-9e84-4fe8-8b72-901a15baff0a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_inventory_fefo.Expiry_Date
+	toColumn: LocalDateTable_88736af3-a2e3-4d05-9b8f-a9809e80dcc5.Date
+
+relationship AutoDetected_da64ea06-71d0-482a-be2a-ddc8bbdcf007
+	fromColumn: fact_service_sla.Customer_ID
+	toColumn: dim_customers.Customer_ID
+
+relationship AutoDetected_8f829bb9-1fa9-41ab-847b-796732edb5b6
+	fromColumn: fact_sales.Customer_ID
+	toColumn: dim_customers.Customer_ID
+
+relationship AutoDetected_225b7310-a9e8-402c-a662-99a99486bc3f
+	fromColumn: fact_service_sla.SKU_ID
+	toColumn: dim_products.SKU_ID
+
+relationship AutoDetected_e6d3b5e2-2f5a-4e38-9508-7e5546b36e0e
+	fromColumn: fact_sales.SKU_ID
+	toColumn: dim_products.SKU_ID
+
+relationship AutoDetected_f4225933-b91d-4953-8f39-7be5e6f80bc5
+	fromColumn: fact_purchase_imports.SKU_ID
+	toColumn: dim_products.SKU_ID
+
+relationship AutoDetected_7e8f5c96-3b7d-4798-9674-5d279fe17255
+	fromColumn: fact_inventory_fefo.SKU_ID
+	toColumn: dim_products.SKU_ID
+
+relationship a4449598-ccf3-476b-8fcb-5f71b6fac5f7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Date.Date
+	toColumn: LocalDateTable_aee33abb-0cad-4c96-9e15-e241a0763492.Date
+
+relationship 6f94b561-43b2-787f-fdd6-5bea9ae25648
+	fromColumn: fact_sales.Order_Date
+	toColumn: Dim_Date.Date
+
+relationship 25839bba-e03d-b235-13d7-420f5aff828b
+	fromColumn: fact_purchase_imports.PO_Date
+	toColumn: Dim_Date.Date
+
+relationship 813cd02b-0dbf-1324-a3c0-cbe48ef37260
+	fromColumn: fact_service_sla.Opened_Date
+	toColumn: Dim_Date.Date
+
+relationship 2d7586c7-af87-41be-b413-af3ce41645c9
+	fromColumn: forecast_product_demand.SKU_ID
+	toColumn: dim_products.SKU_ID
+
